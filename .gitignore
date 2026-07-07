@@ -1,0 +1,2 @@
+# JumpServer runtime state (DB, logs, session recordings, secrets) — regenerated on `docker compose up`
+jms/

@@ -1,0 +1,37 @@
+# Portable PAM lab. Copy this whole folder to any machine with Docker,
+# then run:  docker compose up -d --build
+#
+# Both containers are defined here, so the environment is identical
+# everywhere. Keep SECRET_KEY and BOOTSTRAP_TOKEN the SAME across machines
+# if you ever copy the ./jms/data folder between them.
+
+services:
+  jumpserver:
+    # Pinned to a specific version for reproducibility.
+    # (Using :latest can pull a different build on another machine/day.)
+    image: jumpserver/jms_all:v4.10.16
+    container_name: jms_all
+    restart: unless-stopped
+    ports:
+      - "80:80"        # web UI            -> http://localhost
+      - "2222:2222"    # SSH bastion entry -> ssh -p 2222 <user>@localhost
+    environment:
+      SECRET_KEY: "pamLabFixedSecretKey_0123456789abcdefABCDEF012345"
+      BOOTSTRAP_TOKEN: "pamLabToken12345"
+    volumes:
+      - ./jms/data:/opt/jumpserver/data   # persists users, assets, logs, DB
+    networks:
+      - pam-lab
+
+  target-linux:
+    build: ./target            # builds from ./target/Dockerfile
+    image: pam-target:1.0
+    container_name: target-linux
+    restart: unless-stopped
+    networks:
+      - pam-lab
+    # No published ports needed: JumpServer reaches it by name over pam-lab.
+
+networks:
+  pam-lab:
+    driver: bridge
